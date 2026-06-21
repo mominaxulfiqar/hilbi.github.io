@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hilbi IQ — Clinical Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EDF0F3; --canvas:#F4F6F8; --surface:#FFFFFF; --soft:#F6F8FA;
+    --ink:#111E2E; --ink-2:#42526A; --muted:#78859A; --faint:#A6B0BD;
+    --line:#E3E8ED; --line-2:#EDF1F5; --hair:#F2F5F8;
+    --brand:#0C8FA1; --brand-soft:#E2F1F3; --brand-line:#B5DDE2; --brand-deep:#0A7383;
+    --navy:#122033;
+    --red:#B5392A; --red-soft:#F8E6E2; --red-line:#ECC5BC; --red-deep:#8C2C20;
+    --r:12px; --r-sm:9px; --r-xs:7px;
+    --sh:0 1px 2px rgba(17,30,46,.05);
+    --sh-pop:0 4px 12px -2px rgba(17,30,46,.1),0 18px 40px -12px rgba(17,30,46,.2);
+    --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{background:var(--canvas);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.006em;overflow:hidden;}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+  .tnum{font-variant-numeric:tabular-nums;}
+  ::selection{background:var(--brand-soft);}
+  ::-webkit-scrollbar{width:10px;}::-webkit-scrollbar-thumb{background:#cfd6dd;border:3px solid var(--canvas);border-radius:8px;}
+
+  .app{height:100vh;display:flex;}
+  /* sidebar */
+  .sidebar{width:236px;flex:0 0 236px;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;}
+  .brand{display:flex;align-items:center;gap:11px;padding:18px 20px 16px;border-bottom:1px solid var(--line-2);}
+  .brand .g{width:30px;height:30px;border-radius:8px;background:var(--navy);display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;letter-spacing:-.02em;}
+  .brand .nm{font-size:15px;font-weight:600;}.brand .nm span{color:var(--brand);}
+  .nav{padding:12px 12px;flex:1;}
+  .nav .lab{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:10px 10px 7px;}
+  .nav a{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:9px;color:var(--ink-2);font-size:13.5px;font-weight:500;margin-bottom:2px;cursor:pointer;transition:background .14s,color .14s;}
+  .nav a:hover{background:var(--soft);color:var(--ink);}
+  .nav a.on{background:var(--brand-soft);color:var(--brand-deep);}
+  .nav a svg{width:17px;height:17px;flex:0 0 auto;}
+  .nav a .badge{margin-left:auto;font-size:11px;font-weight:600;background:var(--brand);color:#fff;border-radius:999px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px;}
+  .me{display:flex;align-items:center;gap:10px;padding:13px 16px;border-top:1px solid var(--line-2);}
+  .me .av{width:30px;height:30px;border-radius:8px;background:var(--brand-soft);color:var(--brand-deep);display:grid;place-items:center;font-size:11px;font-weight:600;}
+  .me .nm{font-size:13px;font-weight:600;}.me .rl{font-size:11.5px;color:var(--muted);}
+  @media(max-width:900px){.sidebar{display:none;}}
+
+  /* content */
+  .content{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .topbar{height:58px;flex:0 0 58px;display:flex;align-items:center;gap:14px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line);}
+  .tb-title{font-size:15px;font-weight:600;}
+  .tb-back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--ink-2);padding:7px 11px;border-radius:8px;transition:background .14s;}
+  .tb-back:hover{background:var(--soft);color:var(--ink);}
+  .tb-ctx{display:flex;align-items:baseline;gap:10px;padding-left:14px;border-left:1px solid var(--line);}
+  .tb-pt{font-size:14px;font-weight:600;}.tb-ph{font-size:12.5px;color:var(--muted);}
+  .tb-r{margin-left:auto;display:flex;align-items:center;gap:8px;}
+  .helper{font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:7px;margin-right:4px;}
+  .helper.block{color:var(--red);}.helper .d{width:6px;height:6px;border-radius:50%;background:currentColor;}
+  .iconbtn{font-size:13px;color:var(--ink-2);font-weight:500;padding:8px 12px;border-radius:8px;display:inline-flex;gap:7px;align-items:center;transition:background .14s;}
+  .iconbtn:hover{background:var(--soft);}.iconbtn svg{width:15px;height:15px;}
+
+  .main{flex:1;overflow:auto;}
+  .col{max-width:720px;margin:0 auto;padding:34px 32px 110px;}
+  .dash{max-width:1080px;margin:0 auto;padding:30px 36px 80px;}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:500;padding:9px 15px;border-radius:9px;background:var(--surface);border:1px solid var(--line);color:var(--ink);box-shadow:var(--sh);transition:transform .07s,background .14s,border-color .14s;white-space:nowrap;}
+  .btn:hover{border-color:#ccd3da;}.btn:active{transform:translateY(1px);}
+  .btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 1px 2px rgba(10,115,131,.25),0 9px 20px -10px rgba(12,143,161,.55);}
+  .btn.primary:hover{background:var(--brand-deep);}
+  .btn.navy{background:var(--navy);border-color:var(--navy);color:#fff;}.btn.navy:hover{background:#0b1726;}
+  .btn.quiet{background:transparent;border-color:transparent;box-shadow:none;color:var(--muted);}.btn.quiet:hover{background:var(--soft);color:var(--ink);}
+  .btn.danger{color:var(--red);}.btn.danger:hover{background:var(--red-soft);border-color:var(--red-line);}
+  .btn.sm{padding:7px 12px;font-size:12.5px;border-radius:8px;}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none;}.btn[disabled]:active{transform:none;}
+
+  /* ===== dashboard ===== */
+  .dash-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:24px;}
+  .dash-head h1{font-size:24px;font-weight:600;letter-spacing:-.025em;}
+  .dash-head .sub{font-size:13px;color:var(--muted);margin-top:4px;}
+  .dash-head .btn{margin-left:auto;}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+  @media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr);}}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh);}
+  .kpi .v{font-size:26px;font-weight:600;letter-spacing:-.02em;}
+  .kpi .v.accent{color:var(--brand);}
+  .kpi .k{font-size:12.5px;color:var(--muted);margin-top:3px;}
+  .dash-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;}
+  @media(max-width:900px){.dash-grid{grid-template-columns:1fr;}}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;}
+  .panel-h{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line-2);}
+  .panel-h h3{font-size:14px;font-weight:600;}.panel-h .more{margin-left:auto;font-size:12px;color:var(--muted);}
+  .rowi{display:flex;align-items:center;gap:13px;padding:13px 18px;border-top:1px solid var(--hair);}
+  .rowi:first-child{border-top:none;}
+  .rowi .tm{font-size:12.5px;color:var(--muted);width:46px;flex:0 0 auto;}
+  .rowi .who{min-width:0;}
+  .rowi .who .n{font-size:13.5px;font-weight:600;}
+  .rowi .who .r{font-size:12px;color:var(--muted);}
+  .rowi .act{margin-left:auto;display:flex;align-items:center;gap:10px;}
+  .rowi.dim{opacity:.55;}
+  .stat{font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;padding:3px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;}
+  .stat .d{width:5px;height:5px;border-radius:50%;}
+  .stat.ready{background:var(--brand-soft);color:var(--brand-deep);}.stat.ready .d{background:var(--brand);}
+  .stat.prog{background:#FBF1DC;color:#8a6400;}.stat.prog .d{background:#b98700;}
+  .stat.rev{background:var(--brand-soft);color:var(--brand-deep);}.stat.rev .d{background:var(--brand);}
+  .stat.done{background:#E7EEF2;color:var(--ink-2);}.stat.done .d{background:var(--muted);}
+
+  /* ===== consult: ready / recording / writing ===== */
+  .ready{max-width:430px;margin:30px auto 0;text-align:center;}
+  .ready .mic{width:58px;height:58px;border-radius:16px;background:var(--navy);display:grid;place-items:center;margin:0 auto 22px;}
+  .ready .mic svg{width:26px;height:26px;stroke:#fff;}
+  .ready h1{font-size:24px;font-weight:600;letter-spacing:-.025em;}
+  .ready p{font-size:14px;color:var(--ink-2);margin:11px auto 0;max-width:360px;}
+  .pt-card{margin:26px 0 24px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);text-align:left;overflow:hidden;}
+  .pt-card .r{display:flex;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--hair);font-size:13.5px;}
+  .pt-card .r:first-child{border-top:none;}.pt-card .r .k{color:var(--muted);}.pt-card .r .v{font-weight:500;}
+  .consent{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;justify-content:center;margin-top:18px;}
+  .consent .d{width:6px;height:6px;border-radius:50%;background:var(--brand);}
+
+  .rec-h{display:flex;align-items:center;gap:11px;margin-bottom:6px;}
+  .pulse{width:9px;height:9px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 0 rgba(12,143,161,.45);animation:pulse 1.7s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(12,143,161,.4);}70%{box-shadow:0 0 0 10px rgba(12,143,161,0);}100%{box-shadow:0 0 0 0 rgba(12,143,161,0);}}
+  .rec-h h2{font-size:17px;font-weight:600;}.rec-sub{font-size:12.5px;color:var(--muted);margin-bottom:20px;}
+  .tl{display:flex;gap:15px;padding:10px 0;border-top:1px solid var(--hair);animation:fade .4s ease both;}
+  .tl .ts{font-size:11.5px;color:var(--faint);flex:0 0 44px;padding-top:2px;}
+  .tl .sp{font-weight:600;}.tl.sys,.tl.gap{color:var(--muted);font-style:italic;}.tl.gap{color:var(--brand-deep);}
+  @keyframes fade{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
+  .writing{text-align:center;padding:90px 0;}
+  .writing .ring{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--brand-soft);border-top-color:var(--brand);margin:0 auto 16px;animation:spin .85s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .writing h2{font-size:16px;font-weight:600;}.writing p{font-size:12.5px;color:var(--muted);margin-top:6px;}
+
+  /* ===== note ===== */
+  .doc-title{font-size:22px;font-weight:600;letter-spacing:-.025em;}
+  .doc-meta{font-size:12.5px;color:var(--muted);margin:5px 0 18px;}
+  .tabs{display:inline-flex;gap:3px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:18px;}
+  .tab{font-size:12.5px;font-weight:600;color:var(--muted);padding:7px 14px;border-radius:7px;transition:background .14s,color .14s;display:inline-flex;align-items:center;gap:7px;}
+  .tab.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh);}
+  .tab .ct{font-size:10.5px;color:var(--faint);font-weight:500;}
+
+  .gate{display:flex;align-items:center;gap:13px;background:var(--red-soft);border:1px solid var(--red-line);border-radius:var(--r);padding:13px 16px;margin-bottom:18px;}
+  .gate .ic{width:26px;height:26px;border-radius:8px;background:#fff;border:1px solid var(--red-line);display:grid;place-items:center;color:var(--red);flex:0 0 auto;font-size:13px;font-weight:700;}
+  .gate .t{font-size:13px;font-weight:600;color:var(--red-deep);}.gate .s{font-size:12.5px;color:var(--ink-2);margin-top:1px;}
+  .gate .jump{margin-left:auto;}
+
+  .note{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;}
+  .sec{position:relative;padding:20px 24px;border-top:1px solid var(--hair);border-left:2px solid transparent;}
+  .sec:first-child{border-top:none;}
+  .sec.ai{border-left-color:var(--brand-line);}.sec.edited{border-left-color:var(--brand);}
+  .sec-top{display:flex;align-items:center;gap:11px;margin-bottom:9px;}
+  .sec-name{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);}
+  .author{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);}
+  .author .d{width:6px;height:6px;border-radius:50%;}
+  .author.ai .d{background:var(--brand);}.author.edited .d{background:var(--navy);}.author.you .d{background:var(--muted);}
+  .tools{margin-left:auto;display:flex;gap:2px;opacity:0;transition:opacity .14s;}
+  .sec:hover .tools,.sec:focus-within .tools{opacity:1;}
+  .tool{font-size:12px;color:var(--muted);padding:5px 9px;border-radius:7px;transition:background .12s,color .12s;}
+  .tool:hover{background:var(--soft);color:var(--ink);}
+  .sec-body{font-size:15px;line-height:1.68;color:var(--ink);cursor:text;border-radius:8px;margin:-4px;padding:4px;transition:background .12s;}
+  .sec-body:hover{background:var(--soft);}
+  .gapslot{font-style:italic;color:var(--brand-deep);}
+  .edit-hint{font-size:11.5px;color:var(--faint);margin-top:8px;}
+
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;line-height:1;padding:3px 9px;border-radius:999px;margin:0 2px;cursor:pointer;border:1px solid;vertical-align:baseline;transition:transform .07s,box-shadow .12s;}
+  .chip:hover{transform:translateY(-1px);}.chip::before{font-size:10.5px;font-weight:400;}
+  .chip.low,.chip.verify{background:var(--hair);color:var(--ink-2);border-color:var(--line);}.chip.low::before{content:"◐";}.chip.verify::before{content:"◇";}
+  .chip.conflict,.chip.missing{background:var(--red-soft);color:var(--red);border-color:var(--red-line);}.chip.conflict::before{content:"⇄";}.chip.missing::before{content:"!";}
+  .chip.open{box-shadow:0 0 0 3px rgba(12,143,161,.16);}
+  .cite{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--brand-deep);background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:999px;padding:2px 8px;margin-left:6px;cursor:pointer;vertical-align:baseline;transition:transform .07s;}
+  .cite:hover{transform:translateY(-1px);}.cite::before{content:"§";opacity:.75;}
+  .uphrase{text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--faint);text-underline-offset:3px;}
+  .uphrase.sev{text-decoration-color:var(--red);text-decoration-style:wavy;}
+  textarea.edit{width:100%;font-family:var(--font);font-size:15px;line-height:1.68;color:var(--ink);border:1px solid var(--brand-line);background:#fff;border-radius:10px;padding:12px 14px;resize:vertical;min-height:88px;box-shadow:0 0 0 3px rgba(12,143,161,.1);}
+  textarea.edit:focus{outline:none;border-color:var(--brand);}
+
+  .ask{margin-top:16px;display:flex;justify-content:center;}
+  .ask-btn{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;font-weight:500;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 16px;box-shadow:var(--sh);transition:border-color .14s,transform .07s;}
+  .ask-btn:hover{border-color:var(--brand-line);}.ask-btn:active{transform:translateY(1px);}
+  .ask-btn .t{width:16px;height:16px;border-radius:5px;background:var(--navy);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;}
+
+  .signed-banner{display:flex;align-items:center;gap:13px;background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:var(--r);padding:15px 18px;margin-bottom:18px;}
+  .signed-banner .lk{width:34px;height:34px;border-radius:9px;background:var(--brand);display:grid;place-items:center;flex:0 0 auto;}
+  .signed-banner .lk svg{width:16px;height:16px;stroke:#fff;}
+  .signed-banner .t{font-size:14.5px;font-weight:600;}.signed-banner .s{font-size:12px;color:var(--ink-2);}
+  .signed-banner .ex{margin-left:auto;display:flex;gap:8px;}
+
+  /* popover / sheet / modal / toast (shared) */
+  .pop{position:fixed;z-index:80;width:340px;max-width:92vw;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-pop);opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .15s,transform .15s;}
+  .pop.show{opacity:1;transform:none;pointer-events:auto;}
+  .pop-h{padding:15px 17px 0;}
+  .pop-kind{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;}
+  .pop-kind.low,.pop-kind.verify{color:var(--ink-2);}.pop-kind.conflict,.pop-kind.missing{color:var(--red);}.pop-kind.brand{color:var(--brand-deep);}
+  .pop-h h4{font-size:15.5px;font-weight:600;margin:8px 0 3px;}
+  .pop-gate{font-size:11.5px;font-weight:600;margin:2px 0 4px;}
+  .pop-gate.must{color:var(--red);}.pop-gate.opt{color:var(--muted);}
+  .pop-h p{font-size:12.5px;color:var(--ink-2);margin:4px 0 0;line-height:1.5;}
+  .pop-b{padding:13px 17px 17px;}
+  .ev{background:var(--soft);border:1px solid var(--line-2);border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.55;}
+  .ev .ts{font-size:11px;color:var(--faint);}.ev mark{background:var(--brand-soft);color:var(--brand-deep);padding:1px 3px;border-radius:3px;}.ev+.ev{margin-top:8px;}
+  .ev-lab{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 7px;}
+  .vit{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+  .vit>div{background:var(--soft);border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;}
+  .vit .vk{font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);}.vit .vv{font-size:14.5px;font-weight:600;}
+  .cc{border:1px solid var(--line-2);border-radius:9px;padding:9px 11px;background:var(--soft);}.cc+.cc{margin-top:7px;}
+  .cc .l{font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}.cc .v{font-size:12.5px;}
+  .pop-acts{display:flex;flex-direction:column;gap:8px;margin-top:13px;}.pop-acts .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .src-item{display:flex;gap:9px;padding:9px 2px;border-top:1px solid var(--hair);font-size:12.5px;}.src-item:first-child{border-top:none;}
+  .src-item .mk{font-size:11px;color:var(--brand-deep);font-weight:600;flex:0 0 auto;}
+  .ask-field{width:100%;font-family:var(--font);font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:10px;}
+  .ask-field:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(12,143,161,.1);}
+  .sugg{display:flex;flex-wrap:wrap;gap:7px;}
+  .sugg button{font-size:12px;color:var(--ink-2);background:var(--soft);border:1px solid var(--line-2);border-radius:999px;padding:7px 12px;transition:border-color .12s,background .12s;}
+  .sugg button:hover{border-color:var(--brand-line);background:#fff;}
+  .sum{margin:0 0 16px;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;}
+  .sum .r{display:flex;justify-content:space-between;padding:9px 13px;border-top:1px solid var(--hair);font-size:12.5px;}
+  .sum .r:first-child{border-top:none;}.sum .r .k{color:var(--muted);}.sum .r .v{font-weight:500;}.sum .r .v.ok{color:var(--brand);}
+
+  .scrim{position:fixed;inset:0;background:rgba(17,30,46,.32);opacity:0;pointer-events:none;transition:opacity .22s;z-index:90;}
+  .scrim.show{opacity:1;pointer-events:auto;}
+  .sheet{position:fixed;top:0;right:0;height:100%;width:428px;max-width:94vw;background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--sh-pop);transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:91;display:flex;flex-direction:column;}
+  .sheet.show{transform:none;}
+  .sheet-h{display:flex;align-items:center;gap:11px;padding:19px 22px;border-bottom:1px solid var(--line);}
+  .sheet-h h3{font-size:16px;font-weight:600;}.sheet-h .imm{font-size:11px;color:var(--muted);}
+  .region{font-size:11px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;}.region .d{width:6px;height:6px;border-radius:50%;background:var(--brand);}
+  .sheet-b{padding:14px 22px 24px;overflow:auto;}
+  .ev-intro{font-size:12.5px;color:var(--ink-2);background:var(--soft);border:1px solid var(--line-2);border-radius:10px;padding:11px 13px;margin:0 0 14px;line-height:1.5;}
+  .evsearch{width:100%;font-family:var(--font);font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px 13px;}
+  .evsearch:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(12,143,161,.1);}
+  .ecard{border:1px solid var(--line-2);border-radius:11px;padding:14px 15px;margin-bottom:11px;background:var(--soft);}
+  .esrc{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--brand-deep);background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:999px;padding:3px 9px;}
+  .eyear{font-size:11px;color:var(--muted);margin-left:8px;}
+  .etitle{font-size:12.5px;font-weight:600;margin:9px 0 5px;line-height:1.4;}
+  .etake{font-size:12.5px;color:var(--ink-2);line-height:1.55;}
+  .eacts{display:flex;gap:8px;margin-top:12px;}
+  .ev-item{display:flex;gap:13px;padding:14px 0;border-top:1px solid var(--hair);}.ev-item:first-child{border-top:none;}
+  .ev-node{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:9.5px;font-weight:700;flex:0 0 auto;}
+  .ev-node.ai{background:var(--brand-soft);color:var(--brand-deep);}.ev-node.you{background:var(--hair);color:var(--ink-2);}
+  .ev-node.sys{background:var(--soft);color:var(--muted);}.ev-node.ok{background:var(--brand);color:#fff;}
+  .ev-item .who{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);}
+  .ev-item .ttl{font-size:13px;font-weight:600;margin:1px 0;}.ev-item .det{font-size:12px;color:var(--ink-2);}
+
+  .modal{position:fixed;z-index:95;left:50%;top:50%;transform:translate(-50%,-46%);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;width:432px;max-width:92vw;background:var(--surface);border-radius:14px;box-shadow:var(--sh-pop);padding:22px;}
+  .modal.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%);}
+  .modal h3{font-size:16.5px;font-weight:600;margin-bottom:7px;}.modal p{font-size:13px;color:var(--ink-2);margin:0 0 16px;}
+
+  .toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99;display:flex;flex-direction:column;gap:8px;align-items:center;}
+  .toast{background:var(--navy);color:#fff;font-size:12.5px;padding:10px 15px;border-radius:10px;box-shadow:var(--sh-pop);display:flex;gap:9px;align-items:center;animation:tin .22s ease both;}
+  .toast .d{width:6px;height:6px;border-radius:50%;background:var(--brand);}
+  @keyframes tin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .empty{color:var(--muted);padding:30px 0;text-align:center;font-size:13px;}
+  .ph-empty{text-align:center;padding:80px 20px;}.ph-empty h2{font-size:18px;font-weight:600;}.ph-empty p{color:var(--muted);font-size:13.5px;margin-top:6px;}
+  /* guide / coach marks */
+  .guide-toggle.on{background:var(--brand-soft);color:var(--brand-deep);}
+  #guide{position:fixed;inset:0;z-index:70;pointer-events:none;}
+  #guide.hide{display:none;}
+  #guide svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+  .cue{position:absolute;width:214px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:10px;padding:9px 11px 9px 12px;box-shadow:var(--sh-pop);font-size:11.5px;line-height:1.45;color:var(--ink-2);pointer-events:none;animation:cuein .25s ease both;}
+  .cue b{color:var(--ink);font-weight:600;}
+  .cue .n{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--brand);color:#fff;font-size:10px;font-weight:700;margin-right:7px;vertical-align:middle;}
+  @keyframes cuein{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:none;}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="g">H</span><span class="nm">Hilbi<span> IQ</span></span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="me"><span class="av">AO</span><div><div class="nm">Dr. A. Okafor</div><div class="rl">Fieldgate Practice</div></div></div>
+  </aside>
+  <div class="content">
+    <header class="topbar" id="topbar"></header>
+    <main class="main"><div id="view"></div></main>
+  </div>
+</div>
+
+<div class="pop" id="pop"></div>
+<div id="guide"></div>
+<div class="scrim" id="scrim" onclick="closeSheet();closeModal();"></div>
+<aside class="sheet" id="sheet" aria-hidden="true"></aside>
+<div class="modal" id="modal"></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ===================== STATE ===================== */
+const state={nav:"consultations",phase:"ready",view:"note",editing:null,locked:false,started:false,guideOn:true,audit:[],sections:[],transcript:[]};
+let clock=9*3600+50*60;
+const stamp=()=>{const h=clock/3600|0,m=clock%3600/60|0,s=clock%60;return[h,m,s].map(x=>String(x).padStart(2,"0")).join(":");};
+const tick=(n=8)=>{clock+=n;return stamp();};
+
+const EVIDENCE=[
+ {id:"ng120",src:"NICE NG120",full:"Cough (acute): antimicrobial prescribing — NICE guideline NG120.",year:"2019, rev. 2024",region:"UK",take:"Antibiotics are not routinely recommended for acute cough in otherwise well adults; advise self-care and safety-netting.",note:"Antibiotics not routinely indicated for acute cough in an otherwise well adult.",tags:"cough antibiotic acute prescribing antimicrobial"},
+ {id:"cks",src:"NICE CKS",full:"Cough — Clinical Knowledge Summary, NICE.",year:"2024",region:"UK",take:"Most post-viral coughs settle within 3–8 weeks. Investigate or refer if red flags appear: haemoptysis, weight loss, or breathlessness.",note:"Post-viral cough usually settles within 3–8 weeks; safety-net for haemoptysis, weight loss or breathlessness.",tags:"cough postviral safety netting red flag duration"},
+ {id:"honey",src:"Cochrane Review",full:"Oduwole O, et al. Honey for acute cough. Cochrane Database of Systematic Reviews.",year:"2018",region:"International",take:"Honey may relieve cough symptoms more than no treatment or placebo; evidence is strongest in children.",note:"Honey may give modest symptomatic relief for acute cough.",tags:"cough honey symptomatic relief treatment"}
+];
+const SCHEDULE=[
+ {t:"08:30",n:"R. Aldous",r:"Diabetes review",stat:"done",lab:"Signed"},
+ {t:"09:10",n:"P. Quaye",r:"Knee pain",stat:"done",lab:"Signed"},
+ {t:"09:42",n:"J. Marsh",r:"Follow-up · cough",active:true},
+ {t:"10:20",n:"S. Beck",r:"Medication review",stat:"ready",lab:"Scheduled"},
+ {t:"10:50",n:"T. Okonkwo",r:"Rash",stat:"ready",lab:"Scheduled"}
+];
+
+function seed(){return[
+ {id:"subj",title:"Subjective",author:"ai",statements:[
+   {id:"a1",text:"Patient reports a dry, non-productive cough persisting for around three weeks.",flag:null},
+   {id:"a2",text:"Cough described as worse at night.",flag:"low",phrase:"worse at night",ev:{type:"tx",lines:[{ts:"09:43",sp:"Clinician",t:"Worse at any particular time?"},{ts:"09:44",sp:"Patient",t:"Maybe at night… I'm honestly not sure.",hl:true}]}},
+   {id:"a3",text:"Completed a five-day course of amoxicillin two weeks ago.",flag:"missing",phrase:"five-day course of amoxicillin",ev:{type:"none"}},
+   {id:"a4",text:"Smoking status: former smoker, stopped six months ago.",flag:"conflict",phrase:"former smoker, stopped six months ago",conflict:{today:{l:"Heard today · 09:48",v:"Former smoker, stopped six months ago.",t:"Smoking status: former smoker, stopped six months ago."},prior:{l:"Prior note · 14 Mar",v:"Current smoker, ~10/day.",t:"Smoking status: current smoker, approximately 10 per day."}},ev:{type:"conflict"}}
+ ],alt:["Three-week history of a dry cough, no sputum.","Cough timing uncertain.","Completed a five-day course of amoxicillin two weeks ago.","Smoking status: former smoker, stopped six months ago."]},
+ {id:"obj",title:"Objective",author:"ai",statements:[
+   {id:"b1",text:"BP 128/82 · HR 76 · SpO\u2082 98% on room air · Temp 37.1\u00B0C.",flag:null,ev:{type:"vit"}},
+   {id:"b2",text:"",flag:"gap",gapLabel:"add chest examination",dictation:"Chest clear on auscultation; no wheeze or crepitations.",ev:{type:"gap"}}
+ ]},
+ {id:"ass",title:"Assessment",author:"ai",statements:[
+   {id:"c1",text:"Impression: post-viral cough.",flag:"verify",phrase:"post-viral cough",ev:{type:"tx",lines:[{ts:"09:49",sp:"Clinician",t:"Chest is clear, no fever today."},{ts:"—",sp:"IQ",t:"No diagnosis was stated aloud — this impression is inferred.",hl:true}]}}
+ ],alt:["Differential: post-viral cough, pending confirmation."]},
+ {id:"plan",title:"Plan",author:"ai",statements:[
+   {id:"d1",text:"Symptomatic management advised: fluids and rest.",flag:null,ev:{type:"tx",lines:[{ts:"09:50",sp:"Clinician",t:"Let's just manage symptoms for now — fluids, rest.",hl:true}]}}
+ ],alt:["Supportive care: hydration and rest."]},
+ {id:"safe",title:"Plan — safety-net",author:"clinician",statements:[
+   {id:"e1",text:"Return if symptoms persist beyond one week, or if fever or breathlessness develop. Safety-netting discussed.",flag:null}
+ ]}
+];}
+
+/* ===================== HELPERS ===================== */
+const $=s=>document.querySelector(s);
+const findSec=id=>state.sections.find(s=>s.id===id);
+const findStmt=id=>{for(const s of state.sections){const m=s.statements.find(x=>x.id===id);if(m)return[s,m];}return[null,null];};
+const BLOCKERS=["missing","conflict"];
+const isBlocker=st=>BLOCKERS.includes(st.flag);
+const allBlockers=()=>state.sections.flatMap(s=>s.statements.filter(isBlocker));
+const esc=t=>(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const clip=t=>{t=(t||"").replace(/<[^>]*>/g,"");return t.length>44?t.slice(0,44)+"\u2026":t;};
+function log(actor,title,det){state.audit.push({actor,title,det,time:tick()});}
+function toast(m){const w=$("#toasts"),t=document.createElement("div");t.className="toast";t.innerHTML='<span class="d"></span>'+m;w.appendChild(t);setTimeout(()=>{t.style.transition="opacity .3s,transform .3s";t.style.opacity=0;t.style.transform="translateY(8px)";setTimeout(()=>t.remove(),300);},2000);}
+function consultStat(){if(state.locked)return{cls:"done",lab:"Signed",act:"Open"};if(state.phase==="review")return{cls:"rev",lab:"In review",act:"Resume"};if(state.phase==="recording"||state.phase==="writing")return{cls:"prog",lab:"In progress",act:"Resume"};return{cls:"ready",lab:"Ready",act:"Start"};}
+
+/* ===================== RENDER ===================== */
+const NAV=[["consultations","Consultations",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg>'],
+ ["evidence","Evidence",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 5.5A2 2 0 0 1 7 4h5v15H7a2 2 0 0 0-2 1.2z"/><path d="M19 5.5A2 2 0 0 0 17 4h-5v15h5a2 2 0 0 1 2 1.2z"/></svg>']];
+
+function render(){renderNav();renderTopbar();renderView();updateGuide();}
+function renderNav(){
+  $("#nav").innerHTML=`<div class="lab">Clinic</div>`+NAV.map(([id,l,ic])=>{
+    const badge=(id==="consultations"&&state.phase==="review"&&!state.locked)?`<span class="badge">1</span>`:"";
+    return `<a class="${state.nav===id?"on":""}" onclick="go('${id}')">${ic}<span>${l}</span>${badge}</a>`;}).join("");
+}
+function go(id){
+  if(id==="evidence"){openEvidence();return;}
+  state.nav=id;closePop();render();
+}
+function renderTopbar(){
+  const t=$("#topbar");
+  const showRef=(state.phase==="review"||state.locked);
+  let primary="";
+  if(state.phase==="recording")primary=`<button id="tb-finish" class="btn navy sm" onclick="endRecording()">Finish and write note</button>`;
+  else if(state.phase==="writing")primary=`<button class="btn sm" disabled>Writing…</button>`;
+  else if(state.phase==="review"){const ok=allBlockers().length===0;primary=`<button id="tb-sign" class="btn sm ${ok?"primary":""}" ${ok?"":"disabled"} onclick="openSign()">Sign note</button>`;}
+  else if(state.locked)primary=`<button class="btn quiet sm" onclick="resetAll()">New consultation</button>`;
+  let helper="";
+  if(state.phase==="review"){const b=allBlockers().length;helper=b?`<span class="helper block"><span class="d"></span>${b} to resolve</span>`:`<span class="helper">Ready to sign</span>`;}
+  const ref=showRef?`<button id="tb-evidence" class="iconbtn" onclick="openEvidence()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 5.5A2 2 0 0 1 7 4h5v15H7a2 2 0 0 0-2 1.2z"/><path d="M19 5.5A2 2 0 0 0 17 4h-5v15h5a2 2 0 0 1 2 1.2z"/></svg>Evidence</button><button id="tb-history" class="iconbtn" onclick="openSheet()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>`:"";
+  const guide=`<button class="iconbtn guide-toggle ${state.guideOn?'on':''}" onclick="toggleGuide()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.6"/></svg>Guide ${state.guideOn?"on":"off"}</button>`;
+  const ph={ready:"Ready",recording:"Recording",writing:"Writing note",review:"Reviewing draft",signed:"Signed"}[state.phase];
+  t.innerHTML=`<div class="tb-ctx" style="border-left:none;padding-left:0;"><span class="tb-pt">J. Marsh · 54</span><span class="tb-ph">${ph}</span></div><div class="tb-r">${helper}${ref}${guide}${primary}</div>`;
+}
+function renderView(){
+  const v=$("#view");
+  v.innerHTML=`<div class="col">${consultBody()}</div>`;
+  if(state.editing){const ta=document.querySelector(".edit");if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}}
+}
+
+/* ---------- consult phases ---------- */
+function consultBody(){
+  if(state.phase==="ready")return readyHtml();
+  if(state.phase==="recording")return recHtml();
+  if(state.phase==="writing")return `<div class="writing"><div class="ring"></div><h2>Writing your note</h2><p>Structuring sections, linking sources, checking for gaps</p></div>`;
+  return workspaceHtml();
+}
+function readyHtml(){
+  return `<div class="ready">
+    <div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+    <h1>Consultation with J. Marsh</h1>
+    <p>IQ listens with consent and prepares a draft. You edit it freely and stay the author — nothing is recorded until you sign.</p>
+    <div class="pt-card">
+      <div class="r"><span class="k">Patient</span><span class="v">J. Marsh · 54</span></div>
+      <div class="r"><span class="k">Reason</span><span class="v">Follow-up · persistent cough</span></div>
+      <div class="r"><span class="k">Medication</span><span class="v">Amlodipine 5 mg</span></div>
+      <div class="r"><span class="k">Allergies</span><span class="v">None recorded</span></div>
+    </div>
+    <button id="startBtn" class="btn primary" style="padding:12px 22px;font-size:14.5px;" onclick="startRecording()">Start consultation</button>
+    <div class="consent"><span class="d"></span>Recording begins after consent is confirmed</div></div>`;
+}
+function recHtml(){return `<div class="rec-h"><span class="pulse"></span><h2>Listening</h2></div><div class="rec-sub">Consent confirmed · 09:42 — open conversation captured below</div><div id="txList">`+state.transcript.map(txLine).join("")+`</div>`;}
+const txLine=l=>`<div class="tl ${l.sys?"sys":""}${l.gap?"gap":""}"><span class="ts tnum">${l.ts}</span><span>${l.gap||l.sys?"":`<span class="sp">${l.sp}:</span> `}${esc(l.t)}</span></div>`;
+
+function workspaceHtml(){
+  const title=`<div class="doc-title">Consultation note</div><div class="doc-meta">J. Marsh · 54 · follow-up · 22 Apr 2026${state.locked?" · drafted by IQ, authored by Dr. A. Okafor":""}</div>`;
+  let tabs="";
+  if(!state.locked) tabs=`<div class="tabs"><button class="tab ${state.view==="note"?"on":""}" onclick="setView('note')">Note</button><button class="tab ${state.view==="transcript"?"on":""}" onclick="setView('transcript')">Transcript <span class="ct">${state.transcript.length}</span></button></div>`;
+  let main;
+  if(state.view==="transcript"&&!state.locked){main=`<div class="note" style="padding:8px 24px 16px;">`+state.transcript.map(txLine).join("")+`</div>`;}
+  else{
+    let head="";
+    if(state.locked){head=`<div class="signed-banner"><span class="lk"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div><div class="t">Signed by Dr. A. Okafor</div><div class="s tnum">Note of record · ${stamp()} · 22 Apr 2026 · locked</div></div><div class="ex"><button class="btn sm" onclick="copyNote()">Copy</button><button id="pushBtn" class="btn sm primary" onclick="pushEHR()">Push to EHR</button></div></div>`;}
+    else{const bl=allBlockers();if(bl.length)head=`<div class="gate"><span class="ic">!</span><div><div class="t">${bl.length} item${bl.length>1?"s":""} to resolve before signing</div><div class="s">Unsupported claims and unreconciled conflicts can't enter a signed record. Everything else is yours to sign at will.</div></div><button class="btn sm jump" onclick="jumpToBlocker()">Take me there</button></div>`;}
+    const note=`<div class="note">`+state.sections.map(secHtml).join("")+`</div>`;
+    const ask=state.locked?"":`<div class="ask"><button class="ask-btn" onclick="openAsk(event)"><span class="t">IQ</span> Ask IQ to refine the note…</button></div>`;
+    main=head+note+ask;
+  }
+  return title+tabs+main;
+}
+function secHtml(s){
+  const editing=state.editing===s.id;const auth=s._edited?"edited":s.author;
+  const cls="sec"+(auth==="ai"?" ai":auth==="edited"?" edited":"");
+  const authText=auth==="ai"?"Drafted by IQ":auth==="edited"?"Edited by you":"Your note";
+  const author=state.locked?"":`<span class="author ${auth}"><span class="d"></span>${authText}${auth!=="you"?` · 09:50`:""}</span>`;
+  const tools=(state.locked||editing)?"":`<span class="tools">${s.alt?`<button class="tool" onclick="event.stopPropagation();regenSec('${s.id}')">Rewrite</button>`:""}<button class="tool" onclick="event.stopPropagation();openSources(event,'${s.id}')">Sources</button></span>`;
+  const top=`<div class="sec-top"><span class="sec-name">${s.title}</span>${author}${tools}</div>`;
+  let body;
+  if(editing){const lines=s.statements.filter(st=>!(st.flag==="gap"&&!st.text)).map(st=>st.text).join("\n");
+    body=`<textarea class="edit" data-sec="${s.id}" onblur="saveEdit('${s.id}')">${esc(lines)}</textarea><div class="edit-hint">Click away to save · Esc to cancel</div>`;}
+  else{const click=state.locked?"":`onclick="maybeEdit(event,'${s.id}')"`;body=`<div class="sec-body" ${click}>${s.statements.map(stmtHtml).join(" ")}</div>`;}
+  return `<div class="${cls}" id="sec-${s.id}">${top}${body}</div>`;
+}
+function stmtHtml(st){
+  if(st.flag==="gap"&&!st.text)return `<span class="gapslot">Chest examination — </span><span class="chip verify ${openId===st.id?"open":""}" onclick="event.stopPropagation();openFlag(event,'${st.id}')">add finding</span>`;
+  let t=esc(st.text);
+  if(st.phrase&&st.flag){const ph=esc(st.phrase);t=t.replace(ph,`<span class="uphrase ${isBlocker(st)?"sev":""}">${ph}</span>`);}
+  let chip="";
+  if(st.flag){const map={low:["low","Low confidence"],verify:["verify","Inferred"],conflict:["conflict","Conflict"],missing:["missing","No source"]}[st.flag];chip=` <span class="chip ${map[0]} ${openId===st.id?"open":""}" onclick="event.stopPropagation();openFlag(event,'${st.id}')">${map[1]}</span>`;}
+  if(st.cite) chip+=` <span class="cite" onclick="event.stopPropagation();openCite(event,'${st.id}')">${st.cite.src}</span>`;
+  return `<span>${t}${chip}</span>`;
+}
+
+/* ===================== POPOVER ===================== */
+let openId=null;
+function positionPop(anchor){const p=$("#pop");p.classList.add("show");const r=anchor.getBoundingClientRect();const pw=p.offsetWidth,ph=p.offsetHeight;let left=r.left,top=r.bottom+8;if(left+pw>window.innerWidth-12)left=window.innerWidth-12-pw;if(left<12)left=12;if(top+ph>window.innerHeight-12)top=Math.max(12,r.top-8-ph);p.style.left=left+"px";p.style.top=top+"px";}
+function closePop(){$("#pop").classList.remove("show");if(openId){openId=null;if(state.nav==="consultations"&&!state.editing)renderView();}}
+function openFlag(e,id){
+  const[sec,st]=findStmt(id);openId=id;if(!state.editing)renderView();
+  const flag=st.flag||"low";const blocks=BLOCKERS.includes(flag);
+  const T={low:"Low confidence",verify:"Inferred — not stated aloud",conflict:"Conflicting evidence",missing:"No supporting source",gap:"Transcript gap"};
+  const S={low:"IQ found a source but the patient was unsure of the detail.",verify:"IQ inferred this; it wasn't said in the encounter. Worth a glance before you sign.",conflict:"Today's account contradicts the chart. Reconcile it before signing.",missing:"Nothing in the transcript, notes or records supports this line.",gap:"IQ couldn't hear this part of the encounter and left it blank."};
+  let acts;
+  if(flag==="missing")acts=`<button class="btn danger" onclick="resolveMissing('${id}')">Remove line</button><button class="btn" onclick="editFromFlag('${id}')">Rewrite</button>`;
+  else if(flag==="conflict")acts=`<button class="btn primary" onclick="resolveConflict('${id}','today')">Keep today's</button><button class="btn" onclick="resolveConflict('${id}','prior')">Keep prior</button>`;
+  else if(flag==="gap")acts=`<button class="btn primary" onclick="fillGap('${id}')">Insert dictation</button><button class="btn" onclick="editFromFlag('${id}')">Type finding</button>`;
+  else acts=`<button class="btn" onclick="ackFlag('${id}')">Mark reviewed</button><button class="btn" onclick="editFromFlag('${id}')">Edit</button>`;
+  const kindCls=flag==="gap"?"verify":flag;
+  $("#pop").innerHTML=`<div class="pop-h"><span class="pop-kind ${kindCls}">${{low:"◐",verify:"◇",conflict:"⇄",missing:"!",gap:"◇"}[flag]} ${T[flag]}</span><div class="pop-gate ${blocks?"must":"opt"}">${blocks?"Must resolve before signing":"Optional — won't block signing"}</div><p>${S[flag]}</p></div><div class="pop-b">${st.text?`<div class="ev" style="margin-bottom:11px;">${esc(st.text)}</div>`:""}${evHtml(st)}<div class="pop-acts"><div class="two">${acts}</div></div></div>`;
+  positionPop(e.currentTarget);
+}
+function openSources(e,secId){
+  const s=findSec(secId);openId=null;
+  const items=s.statements.filter(x=>x.ev&&x.ev.type&&x.ev.type!=="none"&&x.ev.type!=="gap");
+  const body=items.map(st=>{let label=st.ev.type==="vit"?"Device vitals · 09:45":st.ev.type==="conflict"?"Two conflicting sources":"Transcript";return `<div class="src-item"><span class="mk">§</span><div><div style="font-weight:500;">${esc(clip(st.text))||"—"}</div><div style="font-size:12px;color:var(--muted);">${label}</div></div></div>`;}).join("")||`<div style="font-size:12.5px;color:var(--muted);">No linked sources in this section.</div>`;
+  $("#pop").innerHTML=`<div class="pop-h"><span class="pop-kind brand">§ Sources</span><h4>${s.title}</h4><p>Where each line came from.</p></div><div class="pop-b">${body}</div>`;
+  positionPop(e.currentTarget);
+}
+function openCite(e,id){
+  const[sec,st]=findStmt(id);if(!st||!st.cite)return;const c=st.cite;openId=null;
+  $("#pop").innerHTML=`<div class="pop-h"><span class="pop-kind brand">§ Citation</span><h4>${c.src}</h4><p>${c.year} · ${c.region||""}</p></div><div class="pop-b"><div class="ev">${esc(c.full)}</div><div class="pop-acts"><div class="two"><button class="btn" onclick="toast('Opening publication…')">Open publication</button><button class="btn" onclick="copyText('${esc(c.full)} (${c.year})','Citation copied')">Copy citation</button></div></div></div>`;
+  positionPop(e.currentTarget);
+}
+function openAsk(e){
+  openId=null;
+  $("#pop").innerHTML=`<div class="pop-h"><span class="pop-kind brand">Ask IQ</span><h4>Refine the note</h4><p>Tell IQ what to change. It drafts — you stay the author.</p></div><div class="pop-b"><input class="ask-field" id="askField" placeholder="e.g. make the plan more concise" onkeydown="if(event.key==='Enter')askRun(this.value)"><div class="sugg"><button onclick="askRun('concise')">Make it more concise</button><button onclick="askRun('summary')">Add patient summary</button></div></div>`;
+  positionPop(e.currentTarget);
+}
+function evHtml(st){
+  const ev=st.ev||{type:"none"};
+  if(ev.type==="tx")return `<div class="ev-lab">Linked transcript</div><div class="ev">`+ev.lines.map(l=>`<div style="margin-bottom:4px;"><span class="ts tnum">${l.ts}</span> <strong>${l.sp}:</strong> ${l.hl?`<mark>${esc(l.t)}</mark>`:esc(l.t)}</div>`).join("")+`</div>`;
+  if(ev.type==="vit")return `<div class="ev-lab">Device vitals · 09:45</div><div class="vit"><div><div class="vk">BP</div><div class="vv tnum">128/82</div></div><div><div class="vk">HR</div><div class="vv tnum">76</div></div><div><div class="vk">SpO\u2082</div><div class="vv tnum">98%</div></div><div><div class="vk">Temp</div><div class="vv tnum">37.1\u00B0</div></div></div>`;
+  if(ev.type==="conflict")return `<div class="ev-lab">Conflicting sources</div><div class="cc"><div class="l">${st.conflict.today.l}</div><div class="v">${st.conflict.today.v}</div></div><div class="cc"><div class="l">${st.conflict.prior.l}</div><div class="v">${st.conflict.prior.v}</div></div>`;
+  if(ev.type==="gap")return `<div class="ev" style="font-style:italic;color:var(--brand-deep);background:var(--brand-soft);border-color:var(--brand-line);">[ examination — off-mic, 09:46 ]</div>`;
+  if(ev.type==="none")return `<div class="ev" style="background:var(--red-soft);border-color:var(--red-line);">No transcript, prior note or medication record was found for this line.</div>`;
+  return "";
+}
+
+/* ===================== EVIDENCE ===================== */
+function showSheet(){$("#sheet").classList.add("show");$("#scrim").classList.add("show");}
+function openEvidence(){
+  $("#sheet").innerHTML=`<div class="sheet-h"><h3>Evidence</h3><span style="flex:1"></span><span class="region"><span class="d"></span>UK · ad-free</span><button class="btn quiet sm" onclick="closeSheet()">Close</button></div>
+    <div class="sheet-b"><div class="ev-intro">Citation-backed publications to support your judgement. Region-aware. Nothing here enters the note unless you choose to cite it.</div>
+      <input class="evsearch" id="evSearch" placeholder="Search guidelines and reviews…" oninput="evResults(this.value)">
+      <div class="sugg" style="margin:11px 0 16px;"><button onclick="evRunChip('cough antibiotic')">Antibiotics for cough</button><button onclick="evRunChip('postviral safety')">Post-viral cough</button><button onclick="evRunChip('symptomatic')">Symptom relief</button></div>
+      <div id="evResults"></div></div>`;
+  evResults("");showSheet();
+}
+function evRunChip(q){const f=$("#evSearch");if(f)f.value=q;evResults(q);}
+function evResults(q){q=(q||"").toLowerCase().trim();const items=EVIDENCE.filter(e=>!q||(e.full+" "+e.take+" "+e.tags).toLowerCase().includes(q)||q.split(" ").some(w=>w&&e.tags.includes(w)));$("#evResults").innerHTML=items.length?items.map(ecard).join(""):`<div class="empty">No matching guidance. Try “cough”, “antibiotic” or “safety”.</div>`;}
+function ecard(e){return `<div class="ecard"><div><span class="esrc">§ ${e.src}</span><span class="eyear">${e.year} · ${e.region}</span></div><div class="etitle">${e.full}</div><div class="etake">${e.take}</div><div class="eacts"><button class="btn sm primary" onclick="citeEvidence('${e.id}')">Cite in note</button><button class="btn sm" onclick="copyText('${esc(e.full)} (${e.year})','Citation copied')">Copy citation</button></div></div>`;}
+function citeEvidence(id){
+  if(state.nav!=="consultations"||state.locked||!state.sections.length){toast("Open a consultation to cite into the note");return;}
+  const e=EVIDENCE.find(x=>x.id===id);if(!e)return;const plan=findSec("plan");
+  plan.statements.push({id:"cite_"+id+"_"+(clock%1000),text:e.note,flag:null,cite:{src:e.src,full:e.full,year:e.year,region:e.region}});
+  plan._edited=true;plan.author="edited";
+  log("Clinician","Cited evidence in note",`${e.src} — added to Plan as your decision`);
+  closeSheet();toast(`Added to note, cited to ${e.src}`);render();
+}
+
+/* ===================== ACTIONS ===================== */
+const LINES=[{ts:"09:43",sp:"Patient",t:"I've had this dry cough for about three weeks now."},{ts:"09:43",sp:"Clinician",t:"Any cold before it started?"},{ts:"09:44",sp:"Patient",t:"A bit. Maybe worse at night… not totally sure."},{ts:"09:45",sp:"",t:"Vitals received — BP 128/82, HR 76, SpO\u2082 98%, Temp 37.1\u00B0C.",sys:true},{ts:"09:46",sp:"",t:"[ examination — audio unclear / off-mic ]",gap:true},{ts:"09:48",sp:"Patient",t:"I used to smoke but stopped about six months ago."},{ts:"09:50",sp:"Clinician",t:"Let's manage the symptoms for now — fluids and rest."}];
+function setView(v){state.view=v;closePop();render();}
+function startRecording(){state.phase="recording";state.started=true;state.view="note";state.transcript=[];log("System","Consultation started","Consent confirmed · recording");render();
+  let i=0;const step=()=>{if(state.phase!=="recording"||i>=LINES.length)return;const l=LINES[i++];state.transcript.push(l);const list=$("#txList");if(list){list.insertAdjacentHTML("beforeend",txLine(l));list.lastElementChild.scrollIntoView({block:"nearest"});}else renderView();setTimeout(step,720);};step();}
+function endRecording(){state.phase="writing";log("System","Consultation ended","Audio + vitals passed to IQ");log("IQ","Wrote draft note","6 sourced lines · 1 unsupported · 1 conflict · 1 low-confidence · 1 inferred · 1 gap");render();
+  setTimeout(()=>{state.sections=seed();state.phase="review";state.view="note";render();toast("Draft ready — edit anything, then sign");},1500);}
+function maybeEdit(e,id){if(e.target.closest(".chip")||e.target.closest(".cite"))return;closePop();editSec(id);}
+function editSec(id){state.editing=id;render();}
+function editFromFlag(id){const[sec]=findStmt(id);closePop();editSec(sec.id);}
+function saveEdit(id){
+  const s=findSec(id);const ta=document.querySelector(`.edit[data-sec="${id}"]`);if(!ta)return;
+  const lines=ta.value.split("\n").map(t=>t.trim()).filter(Boolean);
+  const old=s.statements.slice();const used=new Set();const keep=old.filter(o=>(o.flag==="gap"&&!o.text)||o.cite);let changed=false;
+  const next=lines.map((t,i)=>{let mi=old.findIndex((o,idx)=>!used.has(idx)&&!(o.flag==="gap"&&!o.text)&&!o.cite&&o.text===t);if(mi>=0){used.add(mi);return old[mi];}changed=true;return {id:s.id+"_c"+i+"_"+(clock%1000),text:t,flag:null};});
+  old.forEach((o,idx)=>{if(!used.has(idx)&&!(o.flag==="gap"&&!o.text)&&!o.cite)changed=true;});
+  s.statements=[...next,...keep];
+  if(changed){s._edited=true;s.author="edited";log("Clinician",`Edited · ${s.title}`,"Rewritten in your words — you are the author of this section");toast("Saved");}
+  state.editing=null;render();
+}
+function regenSec(id){const s=findSec(id);if(!s.alt)return;s.statements.forEach((st,i)=>{if(s.alt[i]!==undefined)st.text=s.alt[i];});log("IQ",`Rewrote · ${s.title}`,"Alternative wording produced");toast("IQ rewrote this section");render();}
+function resolveMissing(id){const[sec,st]=findStmt(id);sec.statements=sec.statements.filter(x=>x.id!==id);closePop();log("Clinician","Removed unsupported line",clip(st.text));toast("Unsupported line removed");render();}
+function resolveConflict(id,pick){const[sec,st]=findStmt(id);const ch=st.conflict[pick];st.text=ch.t;st.flag=null;st.phrase=null;closePop();log("Clinician","Reconciled conflict",pick==="today"?"Kept today's account":"Kept prior record");toast("Conflict reconciled");render();}
+function ackFlag(id){const[sec,st]=findStmt(id);st.flag=null;st.phrase=null;closePop();log("Clinician","Reviewed flagged line",clip(st.text));render();}
+function fillGap(id){const[sec,st]=findStmt(id);st.text=st.dictation;st.flag=null;closePop();log("Clinician","Added examination finding",clip(st.dictation));toast("Finding added");render();}
+function jumpToBlocker(){const b=allBlockers()[0];if(!b)return;const[sec]=findStmt(b.id);const el=document.getElementById("sec-"+sec.id);if(el)el.scrollIntoView({behavior:"smooth",block:"center"});}
+function askRun(cmd){
+  closePop();const c=(cmd||"").toLowerCase();
+  if(c==="concise"||c.includes("concise")||c.includes("short")){let n=0;state.sections.forEach(s=>{if(s.author==="ai"&&!s._edited&&s.alt){s.statements.forEach((st,i)=>{if(s.alt[i]!==undefined&&st.text&&!st.cite){st.text=s.alt[i];n++;}});}});log("IQ","Refined note (Ask IQ)","Made the note more concise");toast("IQ made the note more concise");render();}
+  else if(c==="summary"||c.includes("summary")||c.includes("patient")){if(!findSec("psum")){state.sections.push({id:"psum",title:"Summary for patient",author:"ai",statements:[{id:"ps1",text:"You have a cough most likely left over from a viral illness. It should settle within a week or so. Rest, drink fluids, and come back if it lasts longer than a week or you develop a fever or breathlessness.",flag:null}]});log("IQ","Drafted patient summary (Ask IQ)","Added a plain-language summary section");toast("IQ added a patient summary — review it like any section");render();}else toast("A patient summary already exists");}
+  else{log("IQ","Ask IQ request",clip(cmd));toast("IQ drafted an update for your review");render();}
+}
+
+/* sign / export */
+function openSign(){
+  if(allBlockers().length)return;
+  const edited=state.sections.filter(s=>s._edited).length;const cited=state.sections.flatMap(s=>s.statements).filter(x=>x.cite).length;
+  $("#modal").innerHTML=`<h3>Sign and lock the note?</h3><p>You become the author of record. The note is saved under your name and locked; later changes need an addendum.</p>
+    <div class="sum"><div class="r"><span class="k">Sections drafted by IQ</span><span class="v">${state.sections.length}</span></div><div class="r"><span class="k">Edited by you</span><span class="v">${edited}</span></div><div class="r"><span class="k">Evidence cited</span><span class="v">${cited}</span></div><div class="r"><span class="k">Unsupported claims remaining</span><span class="v ok">0</span></div></div>
+    <div style="display:flex;gap:9px;justify-content:flex-end;"><button class="btn quiet" onclick="closeModal()">Keep editing</button><button class="btn primary" onclick="finalize()">Sign as Dr. Okafor</button></div>`;
+  $("#modal").classList.add("show");$("#scrim").classList.add("show");
+}
+function closeModal(){$("#modal").classList.remove("show");$("#scrim").classList.remove("show");}
+function finalize(){state.locked=true;state.phase="signed";state.view="note";state.editing=null;closeModal();log("Clinician","Signed & locked note","Signature bound to note · author of record");toast("Note signed and locked");render();}
+function noteText(){return state.sections.map(s=>s.title.toUpperCase()+"\n"+s.statements.filter(x=>x.text).map(x=>"  "+x.text+(x.cite?` [${x.cite.src}]`:"")).join("\n")).join("\n\n");}
+function copyText(t,msg){try{navigator.clipboard.writeText(t);}catch(e){}toast(msg||"Copied");}
+function copyNote(){copyText(noteText(),"Note copied to clipboard");}
+function pushEHR(){log("System","Pushed to EHR","Inserted into Today's Notes");toast("Pushed to EHR · Today's Notes");}
+function openSheet(){
+  const rows=state.audit.length?state.audit.map(a=>{const cls=a.actor==="IQ"?"ai":a.actor==="System"?"sys":a.title.indexOf("Signed")>=0?"ok":"you";const mk=a.actor==="IQ"?"IQ":a.actor==="System"?"SYS":a.title.indexOf("Signed")>=0?"\u2713":"AO";const who=a.actor==="IQ"?"IQ":a.actor==="System"?"System":"Dr. A. Okafor";return `<div class="ev-item"><div class="ev-node ${cls}">${mk}</div><div><div class="who">${who} · <span class="tnum">${a.time}</span></div><div class="ttl">${a.title}</div>${a.det?`<div class="det">${a.det}</div>`:""}</div></div>`;}).join(""):`<div class="empty">No activity yet.</div>`;
+  $("#sheet").innerHTML=`<div class="sheet-h"><h3>History</h3><span class="imm">immutable</span><span style="flex:1"></span><button class="btn quiet sm" onclick="closeSheet()">Close</button></div><div class="sheet-b">${rows}</div>`;showSheet();
+}
+function closeSheet(){$("#sheet").classList.remove("show");$("#scrim").classList.remove("show");}
+
+/* ===================== GUIDE (coach marks) ===================== */
+function anyOverlay(){return $("#pop").classList.contains("show")||$("#sheet").classList.contains("show")||$("#modal").classList.contains("show");}
+function toggleGuide(){state.guideOn=!state.guideOn;renderTopbar();updateGuide();}
+function getCues(){
+  const p=state.phase;
+  if(p==="ready")return[
+    {sel:"#startBtn",place:"right",n:1,t:"<b>Start here.</b> Begin the consultation to watch IQ draft the note."},
+    {sel:".pt-card",place:"left",n:2,t:"The encounter context IQ uses to write the draft."}
+  ];
+  if(p==="recording")return[
+    {sel:"#txList",place:"left",n:1,t:"IQ transcribes the visit live. Nothing reaches the record yet."},
+    {sel:"#tb-finish",place:"bottom",n:2,t:"<b>Next:</b> finish here to generate the structured draft."}
+  ];
+  if(p==="writing")return[
+    {sel:".writing",place:"right",n:1,t:"IQ structures a SOAP note, links each line to its source, and flags anything uncertain."}
+  ];
+  if(state.locked)return[
+    {sel:".signed-banner",place:"left",n:1,t:"<b>Signed and locked</b> under the clinician, the author of record."},
+    {sel:"#pushBtn",place:"bottom",n:2,t:"Send the final note to the EHR, or copy it out."},
+    {sel:"#tb-history",place:"bottom",n:3,t:"Open <b>History</b> for the full audit trail."}
+  ];
+  return[
+    {sel:".author",place:"left",n:1,t:"<b>AI content is always labelled.</b> Drafted by IQ, never hidden."},
+    {sel:".chip.missing",place:"right",n:2,t:"<b>Uncertainty is flagged in place.</b> Click a flag to see its evidence and resolve it."},
+    {sel:".gate",place:"left",n:3,t:"Only unsupported claims and conflicts block signing. Clear these two."},
+    {sel:"#sec-safe .sec-body",place:"right",n:4,t:"Click any line to edit it. Editing makes you the author."},
+    {sel:".ask-btn",place:"bottom",n:5,t:"Ask IQ refines wording. Evidence in the top bar pulls cited guidance."},
+    {sel:"#tb-sign",place:"bottom",n:6,t:"<b>Goal:</b> clear the blockers, then Sign. One signature is the approval."}
+  ];
+}
+let guideRAF=null;
+function scheduleGuide(){if(guideRAF)cancelAnimationFrame(guideRAF);guideRAF=requestAnimationFrame(updateGuide);}
+function updateGuide(){
+  const g=$("#guide");if(!g)return;
+  if(!state.guideOn||anyOverlay()){g.classList.add("hide");g.innerHTML="";return;}
+  g.classList.remove("hide");
+  g.innerHTML=`<svg><defs><marker id="gah" markerWidth="10" markerHeight="10" refX="7.5" refY="4.5" orient="auto"><path d="M1,1 L8.5,4.5 L1,8" fill="none" stroke="#122033" stroke-width="1.4"/></marker></defs></svg>`;
+  const svg=g.querySelector("svg");const lw=214,gap=15,vh=window.innerHeight,vw=window.innerWidth;const items=[];
+  getCues().forEach(c=>{
+    const a=document.querySelector(c.sel);if(!a)return;const r=a.getBoundingClientRect();
+    if((r.width===0&&r.height===0)||r.bottom<70||r.top>vh-26)return;
+    const lab=document.createElement("div");lab.className="cue";lab.innerHTML=`<span class="n">${c.n}</span>${c.t}`;
+    g.appendChild(lab);items.push({c,r,lab});
+  });
+  items.forEach(it=>{
+    const{c,r,lab}=it;const lh=lab.offsetHeight;let left,top;
+    if(c.place==="left"){left=r.left-gap-lw;top=r.top+r.height/2-lh/2;}
+    else if(c.place==="right"){left=r.right+gap;top=r.top+r.height/2-lh/2;}
+    else if(c.place==="bottom"){left=r.left+r.width/2-lw/2;top=r.bottom+gap;}
+    else{left=r.left+r.width/2-lw/2;top=r.top-gap-lh;}
+    left=Math.max(8,Math.min(left,vw-lw-8));top=Math.max(70,Math.min(top,vh-lh-8));
+    lab.style.left=left+"px";lab.style.top=top+"px";
+    let sx,sy,ex,ey;
+    if(c.place==="left"){sx=left+lw;sy=top+lh/2;ex=r.left;ey=r.top+r.height/2;}
+    else if(c.place==="right"){sx=left;sy=top+lh/2;ex=r.right;ey=r.top+r.height/2;}
+    else if(c.place==="bottom"){sx=left+lw/2;sy=top;ex=r.left+r.width/2;ey=r.bottom;}
+    else{sx=left+lw/2;sy=top+lh;ex=r.left+r.width/2;ey=r.top;}
+    const ln=document.createElementNS("http://www.w3.org/2000/svg","line");
+    ln.setAttribute("x1",sx);ln.setAttribute("y1",sy);ln.setAttribute("x2",ex);ln.setAttribute("y2",ey);
+    ln.setAttribute("stroke","#122033");ln.setAttribute("stroke-width","1.5");ln.setAttribute("stroke-dasharray","4 3");ln.setAttribute("marker-end","url(#gah)");
+    svg.appendChild(ln);
+  });
+}
+
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(state.editing){state.editing=null;render();}closePop();closeSheet();closeModal();}if((e.metaKey||e.ctrlKey)&&e.key==="Enter"&&state.nav==="consultations"&&state.phase==="review"&&allBlockers().length===0){e.preventDefault();openSign();}});
+document.addEventListener("click",e=>{const p=$("#pop");if(p.classList.contains("show")&&!p.contains(e.target)&&!e.target.closest(".chip")&&!e.target.closest(".cite")&&!e.target.closest('[onclick*="openSources"]')&&!e.target.closest('[onclick*="openAsk"]'))closePop();});
+window.addEventListener("resize",()=>{closePop();scheduleGuide();});
+document.querySelector(".main").addEventListener("scroll",scheduleGuide,{passive:true});
+["#pop","#sheet","#modal","#scrim"].forEach(s=>{const el=$(s);if(el)new MutationObserver(scheduleGuide).observe(el,{attributes:true,attributeFilter:["class"]});});
+render();
+setTimeout(()=>toast("Self guided walkthrough. Follow the numbered arrows."),350);
+</script>
+</body>
+</html>
